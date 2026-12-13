@@ -1,0 +1,66 @@
+# Deploys a ref of the UI to staging or production, by hand only (the
+# registry's rule E4). Each environment is a GitHub environment holding
+# CLOUDFLARE_API_TOKEN (a secret: Workers Scripts edit on the "Bynk Lang"
+# account) and CLOUDFLARE_ACCOUNT_ID (a variable); give production required
+# reviewers. The custom domains are attached by hand in the Cloudflare
+# dashboard after the first deploy.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        required: true
+      ref:
+        description: The tag or commit to deploy (production takes a tag)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment == 'production' && 'https://packages.bynk-lang.dev' || 'https://packages-staging.bynk-lang.dev' }}
+    steps:
+      - name: Production deploys only a tag
+        if: inputs.environment == 'production'
+        env:
+          REF: ${{ inputs.ref }}
+        run: |
+          [[ $REF =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "production deploys a release tag such as v0.1.0, not '$REF'"; exit 1; }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v6
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check && npm test
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          MODE: ${{ inputs.environment }}
+        run: npx cf deploy --mode "$MODE"
+      - name: Smoke check
+        env:
+          HOST: ${{ inputs.environment == 'production' && 'packages.bynk-lang.dev' || 'packages-staging.bynk-lang.dev' }}
+        run: |
+          headers=$(curl -fsS -D - -o /dev/null "https://$HOST/")
+          grep -qi '^content-security-policy:' <<<"$headers" || { echo "no CSP on https://$HOST/"; exit 1; }
+          echo "https://$HOST/ answers with its security headers"

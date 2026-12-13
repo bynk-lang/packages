@@ -1,0 +1,86 @@
+/*
+ * The Bynk Playground design system's tokens (its tokens.json, version 1), as
+ * CSS custom properties. Dark is the default theme; light is first-class.
+ *
+ * Interim copy: the docs site takes these through @bynk-lang/site-theme, a
+ * Starlight plugin on GitHub Packages. Once that package exposes its tokens
+ * for a plain Astro site, this file is replaced by its import. Until then,
+ * change a value in the design system first, then here.
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-ground: #0e1513;
+  --surface-panel: #151e1b;
+  --surface-raised: #1d2825;
+  --line: #2b3a35;
+  --line-strong: #5f7a70;
+  --ink: #e8efe9;
+  --ink-muted: #9fb0a8;
+  --brand: #f2b134;
+  --on-brand: #1a1405;
+  --brand-text: #f2b134;
+  --accent: #3cc4a6;
+  --danger: #ff8a78;
+  --syn-keyword: #f2b134;
+  --syn-type: #6fd3e8;
+  --syn-string: #a5dc86;
+  --syn-number: #ffb08a;
+  --syn-comment: #8a9c94;
+  --syn-capability: #3cc4a6;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --surface-ground: #f6f3ec;
+  --surface-panel: #fffdf8;
+  --surface-raised: #ffffff;
+  --line: #d9d3c5;
+  --line-strong: #7d8a83;
+  --ink: #1b2421;
+  --ink-muted: #55625c;
+  --brand: #f2b134;
+  --on-brand: #1a1405;
+  --brand-text: #7a4f00;
+  --accent: #0b6b5c;
+  --danger: #b3261e;
+  --syn-keyword: #7a4f00;
+  --syn-type: #0a5f78;
+  --syn-string: #2f6b17;
+  --syn-number: #a3410f;
+  --syn-comment: #5f6b65;
+  --syn-capability: #0b6b5c;
+  --shadow-pop: 0 8px 24px rgba(27, 36, 33, 0.16);
+}
+
+:root {
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrainsMono Nerd Font", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Every length is rem, driven by one scale (README, "Scale"). */
+  --ui-scale: 1;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+
+  /* Type styles: size / line height. */
+  --type-display: 700 2.5rem / 2.75rem var(--font-sans);
+  --type-title: 650 1.25rem / 1.75rem var(--font-sans);
+  --type-body: 400 0.875rem / 1.375rem var(--font-sans);
+  --type-label: 600 0.75rem / 1rem var(--font-sans);
+  --type-code: 400 0.8125rem / 1.375rem var(--font-mono);
+  --type-code-small: 400 0.75rem / 1.125rem var(--font-mono);
+}
+
+@media (min-width: 1000px) {
+  :root { --ui-scale: 1.25; }
+}
+@media (min-width: 1400px) {
+  :root { --ui-scale: 1.75; }
+}
