@@ -1,0 +1,25 @@
+---
+// The bento blocks (design system, `BynkMark`): the theme-aware mark, its
+// colours from the tokens. Beside a visible wordmark it is decorative.
+interface Props {
+  /** `toolbar` (1.5rem) or `hero` (4rem). No inline styles: the CSP forbids them. */
+  size?: "toolbar" | "hero";
+}
+const { size = "toolbar" } = Astro.props;
+---
+<svg class="bynk-mark" viewBox="-2 -2 340 244" aria-hidden="true" data-size={size}>
+  <rect x="0" y="0" width="200" height="144" rx="14" class="b" />
+  <rect x="216" y="0" width="120" height="144" rx="14" class="a" />
+  <rect x="0" y="160" width="120" height="80" rx="14" class="i" />
+  <rect x="136" y="160" width="200" height="80" rx="14" class="r" />
+</svg>
+
+<style>
+  .bynk-mark { height: auto; flex: none; }
+  .b { fill: var(--brand); }
+  .a { fill: var(--accent); }
+  .i { fill: var(--ink); }
+  .r { fill: var(--surface-raised); stroke: var(--line-strong); stroke-width: 2; }
+  .bynk-mark[data-size="toolbar"] { width: 1.5rem; }
+  .bynk-mark[data-size="hero"] { width: 4rem; }
+</style>

@@ -1,0 +1,35 @@
+{
+  "name": "bynk-packages",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The Bynk registry's web UI at packages.bynk-lang.dev: browse, search and manage packages on the first-party registry.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "fake-registry": "node tests/fake-registry/server.mjs"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "astro": "^7.5.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "cf": "^1.1.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}
