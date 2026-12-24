@@ -1,0 +1,37 @@
+---
+// A signed-in page: a frame the browser fills from the account API. The Worker
+// never sees who is signed in.
+import Base from "./Base.astro";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<Base title={title} index={false}>
+  <h1>{title}</h1>
+  <div class="account" data-account-view aria-busy="true"><p class="muted">Loading…</p></div>
+  <noscript><p>Signing in and managing organisations need JavaScript. <code>bynk login</code> and <code>bynk org</code> do the same from a terminal.</p></noscript>
+  <slot />
+</Base>
+
+<style is:global>
+  .account .alert { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--danger); border-radius: var(--radius-md); background: var(--surface-panel); overflow-wrap: anywhere; }
+  .account .alert p { margin: 0; }
+  .account h2.label { margin-top: var(--space-6); }
+  .account .person { display: flex; align-items: center; gap: var(--space-3); }
+  .account .person p { margin: 0; }
+  .account .person img { border-radius: 50%; background: var(--surface-raised); }
+  .account .orgs { margin: 0 0 var(--space-4); padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .account .orgs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  .account .orgs .mono { font-weight: 700; overflow-wrap: anywhere; }
+  .account .orgs .count { margin-left: auto; }
+  .account .buttons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .account .claim { max-width: 32rem; }
+  .account .claim label { font-weight: 600; }
+  .account .claim p { margin: var(--space-1) 0 var(--space-2); }
+  .account .claim input[type="text"] { width: 100%; font-family: var(--font-mono); }
+  .account .claim .check { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-4); }
+  .account .claim input[type="checkbox"] { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); }
+  .account .claim button { margin-top: var(--space-3); }
+</style>

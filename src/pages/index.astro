@@ -1,5 +1,6 @@
 ---
 import { REGISTRY_URL } from "astro:env/server";
+import Notice from "../components/Notice.astro";
 import PackageList from "../components/PackageList.astro";
 import Base from "../layouts/Base.astro";
 import { newest } from "../lib/browse";
@@ -7,10 +8,17 @@ import { pageCache } from "../lib/page-cache";
 import { readCatalogue } from "../lib/registry/client";
 
 const catalogue = await readCatalogue(REGISTRY_URL);
+// Where the registry sends a sign-in that GitHub or the reader didn't finish.
+const signInFailed = Astro.url.searchParams.get("signin") === "failed";
 const recent = newest(catalogue?.packages ?? [], 20);
 Astro.response.headers.set("cache-control", pageCache(catalogue !== null));
 ---
 <Base title="Bynk packages">
+  {signInFailed && (
+    <Notice tone="danger">
+      <p><strong>Signing in didn't work.</strong> Nothing has changed. <a href="/-/account">Try again</a>.</p>
+    </Notice>
+  )}
   <section class="hero">
     <h1 class="display">Packages for Bynk</h1>
     <p class="lead muted">
@@ -34,7 +42,7 @@ Astro.response.headers.set("cache-control", pageCache(catalogue !== null));
     <h2 id="publish-heading" class="label">Publishing</h2>
     <p>
       Packages are published with <code>bynk publish</code>.
-      See <a href="https://bynk-lang.org/book/guides/projects-build-and-deployment/publish-a-package/">Publish a package</a> in the Book.
+      See <a href="https://bynk-lang.org/book/guides/projects-build-and-deployment/publish-a-package/">Publish a package</a> in the Book, or <a href="/-/account/claim">claim a name</a> to publish under.
     </p>
   </section>
 </Base>

@@ -1,4 +1,5 @@
 ---
+import { REGISTRY_URL } from "astro:env/server";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -7,11 +8,14 @@ interface Props {
   title: string;
   description?: string | undefined;
   query?: string | undefined;
+  /** Whether search engines may list the page. */
+  index?: boolean;
 }
 const {
   title,
   description = "Find, read about and manage Bynk packages on the first-party registry.",
   query,
+  index = true,
 } = Astro.props;
 const pageTitle = title === "Bynk packages" ? title : `${title} · Bynk packages`;
 ---
@@ -22,11 +26,12 @@ const pageTitle = title === "Bynk packages" ? title : `${title} · Bynk packages
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {!index && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <script is:inline src="/theme.js"></script>
   </head>
-  <body>
+  <body data-registry={REGISTRY_URL}>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header query={query} />
     <main id="main" tabindex="-1">
