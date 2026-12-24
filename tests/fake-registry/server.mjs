@@ -1,7 +1,10 @@
-// A fake registry for development and tests: the protocol's read paths and the
-// account API's shapes, from fixtures, with the real registry's CORS rules
-// (bynk-lang/registry#41). It grows with each slice; nothing here signs or
+// A fake registry for development and tests: the protocol's read paths, the
+// publish records and the account API's shapes, from fixtures built by the real
+// toolchain (build-fixtures.sh), at the real registry's paths and with its CORS
+// rules (bynk-lang/registry#41). It grows with each slice; nothing here signs or
 // verifies anything.
+//
+// `unavailable/<any package>` answers 503, as a registry in trouble does.
 //
 //   node tests/fake-registry/server.mjs [port]     (default 8788)
 //   UI_ORIGIN=http://localhost:4321                 (the origin granted credentials)
@@ -49,7 +52,7 @@ export function handle(req, res) {
         }
       : {};
 
-  if (path.startsWith("/account/")) {
+  if (path.startsWith("/_/account/")) {
     if (req.method === "OPTIONS") {
       res.writeHead(204, {
         ...accountCors,
@@ -63,7 +66,7 @@ export function handle(req, res) {
       });
       return res.end();
     }
-    if (path === "/account/me" && req.method === "GET") {
+    if (path === "/_/account/me" && req.method === "GET") {
       return problem(res, 401, "unauthorised", "sign in first", accountCors);
     }
     return problem(res, 404, "not_found", "no such route", accountCors);
@@ -80,15 +83,19 @@ export function handle(req, res) {
   const cache = { ...publicCors, "cache-control": "public, max-age=60" };
   if (path === "/config.json") return serveFixture(res, "config.json", "application/json", cache);
 
-  const parts = path.split("/").filter(Boolean);
-  if (parts.length === 3 && parts[0] === "dl" && parts[1] === "sha256" && HEX.test(parts[2])) {
-    return serveFixture(res, `dl/${parts[2]}`, "application/vnd.bynk.tree-v1", {
+  const parts = path.split("/").slice(1);
+  if (path.startsWith("/_/dl/sha256/") && parts.length === 4 && HEX.test(parts[3])) {
+    return serveFixture(res, `_/dl/sha256/${parts[3]}`, "application/vnd.bynk.tree-v1", {
       ...publicCors,
       "cache-control": "public, max-age=31536000, immutable",
     });
   }
+  if (path.startsWith("/_/meta/") && parts.length === 4 && ORG.test(parts[2]) && PACKAGE.test(parts[3])) {
+    return serveFixture(res, `_/meta/${parts[2]}/${parts[3]}`, "application/json", cache);
+  }
   if (parts.length === 2 && ORG.test(parts[0]) && PACKAGE.test(parts[1])) {
-    return serveFixture(res, `index/${parts[0]}/${parts[1]}`, "application/x-ndjson", cache);
+    if (parts[0] === "unavailable") return problem(res, 503, "unavailable", "try again later", publicCors);
+    return serveFixture(res, `${parts[0]}/${parts[1]}`, "application/x-ndjson", cache);
   }
   return problem(res, 404, "not_found", "no such object", publicCors);
 }

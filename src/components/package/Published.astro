@@ -1,0 +1,12 @@
+---
+import { formatDate } from "../../lib/format";
+import type { PublishRecord } from "../../lib/registry/records";
+
+interface Props {
+  record: PublishRecord | undefined;
+}
+const { record } = Astro.props;
+---
+{record?.at != null
+  ? <Fragment>{record.approximate && "about "}<time datetime={new Date(record.at).toISOString()}>{formatDate(record.at)}</time></Fragment>
+  : <span class="muted">Not recorded</span>}

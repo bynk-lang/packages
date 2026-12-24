@@ -19,7 +19,7 @@ describe("the fake registry", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
     expect(res.headers.get("access-control-allow-credentials")).toBeNull();
-    expect((await res.json()).protocol).toBe(1);
+    expect((await res.json()).protocol).toBe(2);
   });
 
   it("refuses a malformed name before reading anything", async () => {
@@ -29,12 +29,12 @@ describe("the fake registry", () => {
   });
 
   it("grants the account API to the UI's origin only, with credentials", async () => {
-    const ui = await fetch(`${base}/account/me`, { headers: { origin: "http://localhost:4321" } });
+    const ui = await fetch(`${base}/_/account/me`, { headers: { origin: "http://localhost:4321" } });
     expect(ui.status).toBe(401);
     expect(ui.headers.get("access-control-allow-origin")).toBe("http://localhost:4321");
     expect(ui.headers.get("access-control-allow-credentials")).toBe("true");
 
-    const other = await fetch(`${base}/account/me`, { headers: { origin: "https://elsewhere.example" } });
+    const other = await fetch(`${base}/_/account/me`, { headers: { origin: "https://elsewhere.example" } });
     expect(other.headers.get("access-control-allow-origin")).toBeNull();
   });
 });

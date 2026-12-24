@@ -1,0 +1,21 @@
+---
+interface Props {
+  tone?: "plain" | "danger";
+}
+const { tone = "plain" } = Astro.props;
+---
+<div class="notice" data-tone={tone}><slot /></div>
+
+<style>
+  .notice {
+    margin: var(--space-4) 0;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-panel);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+  }
+  .notice[data-tone="danger"] { border-color: var(--danger); }
+  .notice :global(p) { margin: 0; }
+  .notice :global(p + p), .notice :global(blockquote) { margin: var(--space-2) 0 0; }
+  .notice :global(blockquote) { padding-left: var(--space-3); border-left: 2px solid var(--line-strong); overflow-wrap: anywhere; }
+</style>

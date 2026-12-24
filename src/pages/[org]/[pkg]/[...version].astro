@@ -1,0 +1,291 @@
+---
+// One version of a package: what it is, how to add it, its README, versions,
+// dependencies and files. `/<org>/<package>` shows the version to use, and
+// `/<org>/<package>/<version>` the one it names.
+import { REGISTRY_URL } from "astro:env/server";
+import Base from "../../../layouts/Base.astro";
+import { install, isLive, packagePath, skippedReleases } from "../../../lib/package-view";
+import { readPackage } from "../../../lib/registry/client";
+import { defaultRelease } from "../../../lib/registry/index-file";
+import { isOrg, isPackage, parseName } from "../../../lib/registry/names";
+import Notice from "../../../components/package/Notice.astro";
+import Published from "../../../components/package/Published.astro";
+import PublishedBy from "../../../components/package/PublishedBy.astro";
+
+const { org, pkg, version } = Astro.params;
+
+const name = `${org}/${pkg}`;
+const valid = isOrg(org) && isPackage(pkg) && !version?.includes("/");
+const read = valid ? await readPackage(REGISTRY_URL, org, pkg) : ({ kind: "missing" } as const);
+const found = read.kind === "found" ? read : null;
+const releases = found?.index.releases ?? [];
+const unreadable = found?.index.unreadable ?? [];
+const lead = defaultRelease(releases);
+const release = version === undefined ? lead : releases.find((r) => r.version === version);
+const refused = version !== undefined && !release && unreadable.some((l) => l.version === version);
+
+const how = found && release && isLive(release) ? install(name, release, found.index) : null;
+const skipped = found && release && version === undefined ? skippedReleases(found.index, release) : [];
+const record = release && found?.records.get(release.version);
+
+Astro.response.status = read.kind === "unavailable" ? 503 : release ? 200 : found && (refused || version === undefined) ? 200 : 404;
+// The registry's own answers last a minute; a failure isn't worth keeping.
+Astro.response.headers.set(
+  "cache-control",
+  read.kind === "unavailable" ? "no-store" : "public, max-age=60, stale-while-revalidate=300",
+);
+const title = !valid ? "Not found" : version === undefined ? name : `${name} ${version}`;
+---
+<Base title={title} description={release ? `${name} ${release.version}, a package for Bynk.` : undefined}>
+  {!valid && (
+    <Fragment>
+      <h1>Not found</h1>
+      <p>Nothing here. A package's address is its full name, such as <code>/acme/money</code>.</p>
+      <p><a href="/">Back to the start</a></p>
+    </Fragment>
+  )}
+
+  {valid && read.kind === "missing" && (
+    <Fragment>
+      <h1 class="name">{name}</h1>
+      <p>The registry has no package with this name.</p>
+      <p><a href="/">Back to the start</a></p>
+    </Fragment>
+  )}
+
+  {read.kind === "unavailable" && (
+    <Fragment>
+      <h1 class="name">{name}</h1>
+      <Notice>
+        <p><strong>The registry isn't answering.</strong></p>
+        <p>This page reads everything from it, so there is nothing to show yet. Try again in a minute.</p>
+      </Notice>
+      <p><a href={Astro.url.pathname}>Try again</a></p>
+    </Fragment>
+  )}
+
+  {found && !release && (
+    <Fragment>
+      <h1 class="name">{version === undefined ? name : <Fragment><a href={packagePath(name)}>{name}</a> {version}</Fragment>}</h1>
+      {refused || version === undefined ? (
+        <Notice tone="danger">
+          <p><strong>{version === undefined ? "None of this package's versions could" : "This version couldn't"} be read.</strong></p>
+          <p>The registry's entry isn't in a form this page understands, so nothing about it is shown. <code>bynk</code> refuses such an entry too.</p>
+        </Notice>
+      ) : (
+        <p>{name} has no version {version}. <a href={packagePath(name)}>See the versions it has.</a></p>
+      )}
+    </Fragment>
+  )}
+
+  {found && release && (
+    <article
+      class="package"
+      data-package={name}
+      data-version={release.version}
+      data-archive={release.withdrawn === null ? `${found.archives}/sha256/${release.hex}` : undefined}
+      data-hex={release.hex}
+    >
+      <header>
+        <h1 class="name">
+          {version === undefined ? name : <a href={packagePath(name)}>{name}</a>}{" "}
+          <span class="version">{release.version}</span>
+        </h1>
+        <p class="description" data-description hidden></p>
+      </header>
+
+      {release.withdrawn !== null && (
+        <Notice tone="danger">
+          <p><strong>The registry withdrew this version.</strong> Its files can't be downloaded. The reason given:</p>
+          <blockquote>{release.withdrawn || "None"}</blockquote>
+        </Notice>
+      )}
+      {release.yanked && release.withdrawn === null && (
+        <Notice>
+          <p>
+            <strong>{version === undefined ? "Every version of this package was yanked." : "This version was yanked."}</strong>
+            A project already locked to it still builds, but <code>bynk</code> won't choose it for a new one.
+          </p>
+        </Notice>
+      )}
+      {skipped.length > 0 && isLive(release) && (
+        <Notice>
+          <p>
+            Newer than this but taken back:{" "}
+            {skipped.map((r, i) => (
+              <Fragment>{i > 0 && ", "}<a href={packagePath(name, r.version)}>{r.version}</a> ({r.withdrawn === null ? "yanked" : "withdrawn"})</Fragment>
+            ))}.
+          </p>
+        </Notice>
+      )}
+      {version !== undefined && lead && lead !== release && isLive(lead) && (
+        <p class="muted">The version to use is <a href={packagePath(name)}>{lead.version}</a>.</p>
+      )}
+
+      {how && (
+        <section class="install" aria-labelledby="install-heading">
+          <h2 id="install-heading" class="label">Add it</h2>
+          <p>Under <code>[dependencies]</code> in <code>bynk.toml</code>:</p>
+          <div class="line">
+            <pre tabindex="0"><code data-install>{how.line}</code></pre>
+            <button class="button button-primary" type="button" data-copy hidden>Copy</button>
+          </div>
+          <span class="visually-hidden" role="status" data-copied></span>
+          <p class="muted">
+            Or run <code>{how.command}</code>.{" "}
+            <a href="https://bynk-lang.org/reference/tooling/manifest/#dependencies">How dependencies work</a>
+          </p>
+        </section>
+      )}
+
+      <dl class="facts">
+        <div><dt>Published</dt><dd><Published record={record} /></dd></div>
+        <div><dt>Published by</dt><dd><PublishedBy record={record} /></dd></div>
+        <div><dt>Needs Bynk</dt><dd>{release.toolchain ? `${release.toolchain} or newer` : <span class="muted">Any version</span>}</dd></div>
+        <div data-licence hidden><dt>Licence</dt><dd></dd></div>
+        <div data-repository hidden><dt>Repository</dt><dd></dd></div>
+        {version !== undefined && <div class="wide"><dt>Checksum</dt><dd><code>{release.checksum}</code></dd></div>}
+      </dl>
+
+      <nav class="tabs" aria-label="About this package" data-tabs>
+        <a href="#readme">Readme</a>
+        <a href="#versions">Versions <span class="count">{releases.length}</span></a>
+        <a href="#dependencies">Dependencies <span class="count">{release.deps.length + release.npm.length}</span></a>
+        <a href="#files" data-files-tab hidden>Files</a>
+      </nav>
+
+      <section id="readme" class="panel" aria-labelledby="readme-heading">
+        <h2 id="readme-heading" class="label" data-panel-heading>Readme</h2>
+        {release.withdrawn === null ? (
+          <Fragment>
+            <div class="readme" data-readme><p class="muted" data-loading hidden>Loading the package…</p></div>
+            <noscript><p>The readme is read from the package by your browser, which needs JavaScript.</p></noscript>
+          </Fragment>
+        ) : (
+          <p class="muted">A withdrawn version has no readme to show.</p>
+        )}
+      </section>
+
+      <section id="versions" class="panel" aria-labelledby="versions-heading">
+        <h2 id="versions-heading" class="label" data-panel-heading>Versions</h2>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="versions-heading">
+          <table>
+            <thead><tr><th scope="col">Version</th><th scope="col">Published</th><th scope="col">Published by</th><th scope="col">Needs Bynk</th></tr></thead>
+            <tbody>
+              {releases.map((r) => {
+                const about = found.records.get(r.version);
+                return (
+                  <tr data-live={String(isLive(r))}>
+                    <th scope="row">
+                      <a href={packagePath(name, r.version)} aria-current={r === release ? "true" : undefined}>{r.version}</a>
+                      {r.withdrawn !== null ? <span class="tag">Withdrawn</span> : r.yanked && <span class="tag">Yanked</span>}
+                    </th>
+                    <td><Published record={about} /></td>
+                    <td><PublishedBy record={about} /></td>
+                    <td>{r.toolchain ?? <span class="muted">Any</span>}</td>
+                  </tr>
+                );
+              })}
+              {unreadable.map((l) => (
+                <tr data-live="false">
+                  <th scope="row">{l.version ?? `Line ${l.line}`}<span class="tag">Couldn't be read</span></th>
+                  <td colspan="3">The registry's entry isn't in a form this page understands, so <code>bynk</code> won't use it.</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="dependencies" class="panel" aria-labelledby="dependencies-heading">
+        <h2 id="dependencies-heading" class="label" data-panel-heading>Dependencies</h2>
+        {release.deps.length + release.npm.length === 0 && <p>It depends on nothing else.</p>}
+        {release.deps.length > 0 && (
+          <Fragment>
+            <h3>Bynk packages</h3>
+            <ul class="deps">
+              {release.deps.map((d) => (
+                <li>{parseName(d.package) ? <a class="mono" href={packagePath(d.package)}>{d.package}</a> : <code>{d.package}</code>} <code class="muted">{d.range}</code></li>
+              ))}
+            </ul>
+          </Fragment>
+        )}
+        {release.npm.length > 0 && (
+          <Fragment>
+            <h3>npm packages</h3>
+            <p class="muted">Its adapters may bring these into your build, once you <a href="https://bynk-lang.org/book/guides/projects-build-and-deployment/share-code-between-projects/#approve-a-dependencys-npm-packages">approve them</a>.</p>
+            <ul class="deps">
+              {release.npm.map((d) => <li><code>{d.package}</code> <code class="muted">{d.range}</code></li>)}
+            </ul>
+          </Fragment>
+        )}
+      </section>
+
+      <section id="files" class="panel" aria-labelledby="files-heading" data-files hidden>
+        <h2 id="files-heading" class="label" data-panel-heading>Files</h2>
+        <ul class="files" data-file-list></ul>
+      </section>
+    </article>
+  )}
+</Base>
+
+<script>
+  import "../../../scripts/package-page";
+</script>
+
+<style>
+  .name { font: 700 1.75rem / 2.25rem var(--font-mono); overflow-wrap: anywhere; margin-bottom: var(--space-2); }
+  .name a { color: inherit; }
+  .version { color: var(--ink-muted); font-weight: 400; }
+  .description { font-size: 1rem; line-height: 1.5rem; margin: 0; overflow-wrap: anywhere; }
+
+  .install { margin: var(--space-6) 0; padding: var(--space-4); background: var(--surface-panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+  .install h2 { margin: 0 0 var(--space-2); }
+  .install p { margin: 0; overflow-wrap: anywhere; }
+  .line { display: flex; gap: var(--space-2); margin: var(--space-3) 0; }
+  .line pre { flex: 1; min-width: 0; margin: 0; padding: 0.5rem var(--space-3); overflow-x: auto; font: var(--type-code); background: var(--surface-ground); border: 1px solid var(--line); border-radius: var(--radius-md); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-4); margin: var(--space-6) 0; }
+  .facts .wide { grid-column: 1 / -1; }
+  dt { font: var(--type-label); color: var(--ink-muted); }
+  dd { margin: 0; overflow-wrap: anywhere; }
+
+  .tabs { display: flex; gap: var(--space-4); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .tabs a { flex: none; padding: var(--space-3) var(--space-1); color: var(--ink-muted); font-weight: 600; text-decoration: none; border-bottom: 2px solid transparent; }
+  .tabs a:hover { color: var(--ink); }
+  .tabs a:focus-visible { outline-offset: -2px; }
+  .tabs a[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  .count { color: var(--ink-muted); font-weight: 400; }
+  .panel { padding: var(--space-4) 0; }
+  .panel h3 { font: 600 0.875rem / 1.375rem var(--font-sans); }
+
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  .panel th, .panel td { padding: var(--space-2) var(--space-3) var(--space-2) 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  thead th { font: var(--type-label); color: var(--ink-muted); white-space: nowrap; }
+  tbody th { font: var(--type-code); white-space: nowrap; }
+  tr[data-live="false"], tr[data-live="false"] a { color: var(--ink-muted); }
+  .tag { margin-left: var(--space-2); padding: 0 var(--space-1); font: var(--type-label); color: var(--ink-muted); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+
+  .deps { padding: 0; list-style: none; }
+  .deps li { padding: var(--space-1) 0; overflow-wrap: anywhere; }
+
+  /* What the browser adds from the archive. */
+  .files { margin: 0; padding: 0; list-style: none; }
+  .files :global(li) { padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font: var(--type-code); overflow-wrap: anywhere; }
+  .files :global(summary) { cursor: pointer; }
+  .files :global(.size) { color: var(--ink-muted); }
+  .files :global(pre) { max-height: 32rem; overflow: auto; margin: var(--space-2) 0 0; padding: var(--space-3); background: var(--surface-panel); border: 1px solid var(--line); border-radius: var(--radius-md); tab-size: 4; }
+
+  .readme { max-width: 48rem; font-size: 1rem; line-height: 1.625rem; overflow-wrap: anywhere; }
+  .readme :global(:is(h2, h3, h4, h5, h6)) { margin: var(--space-6) 0 var(--space-2); font: 650 1.125rem / 1.5rem var(--font-sans); scroll-margin-top: var(--space-4); }
+  .readme :global(h2) { font-size: 1.5rem; line-height: 2rem; }
+  .readme :global(:first-child) { margin-top: 0; }
+  .readme :global(img) { max-width: 100%; height: auto; }
+  .readme :global(code) { font-size: 0.875em; }
+  .readme :global(pre) { overflow-x: auto; padding: var(--space-3); font: var(--type-code); background: var(--surface-panel); border: 1px solid var(--line); border-radius: var(--radius-md); tab-size: 4; }
+  .readme :global(pre code) { font-size: inherit; }
+  .readme :global(blockquote) { margin: var(--space-4) 0; padding-left: var(--space-4); color: var(--ink-muted); border-left: 2px solid var(--line-strong); }
+  .readme :global(table) { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+  .readme :global(:is(th, td)) { padding: var(--space-1) var(--space-3); border: 1px solid var(--line); }
+</style>

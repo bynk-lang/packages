@@ -16,6 +16,8 @@ export default defineConfig({
   // Pages set their own security headers (src/middleware.ts); Astro's
   // automatic inline scripts would break the CSP, so keep scripts external.
   build: { inlineStylesheets: "never" },
+  // Vite would otherwise put scripts under 4 kB into the page.
+  vite: { build: { assetsInlineLimit: 0 } },
   env: {
     schema: {
       // The registry this UI reads, per environment (wrangler.jsonc).
