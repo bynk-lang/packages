@@ -1,0 +1,13 @@
+---
+import Account from "../../../../layouts/Account.astro";
+import { isOrg } from "../../../../lib/registry/names";
+
+const { org } = Astro.params;
+if (!isOrg(org)) return Astro.rewrite("/404");
+---
+<Account title={org}>
+  <p data-org={org}><a href="/-/account">Your organisations</a></p>
+  <script>
+    import "../../../../scripts/account/organisation";
+  </script>
+</Account>

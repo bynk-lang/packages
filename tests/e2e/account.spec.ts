@@ -43,7 +43,7 @@ test("claiming offers your own login's name, and adds it", async ({ page }) => {
   await expect(page.getByLabel("Name", { exact: true })).toHaveValue("example--person");
   await page.getByRole("button", { name: "Claim" }).click();
   await expect(page.getByRole("heading", { name: "example--person is yours" })).toBeFocused();
-  await page.getByRole("link", { name: "Your organisations" }).click();
+  await page.getByRole("link", { name: "your organisations" }).click();
   await expect(orgs(page)).toHaveCount(4);
   // It isn't offered twice.
   await page.goto("/-/account/claim");
