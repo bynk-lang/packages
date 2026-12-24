@@ -17,6 +17,9 @@ export default defineConfig((ctx) => {
       name: deployed ? `packages-${ctx.mode}` : "packages-dev",
       compatibilityDate: "2026-12-01",
       compatibilityFlags: ["nodejs_compat"],
+      // Off workers.dev: each environment answers only on its custom domain,
+      // the only origin the registry lets sign in. Preview URLs follow suit.
+      workersDev: false,
       env: {
         // Local development and the tests read a fake registry
         // (`npm run fake-registry`), unless REGISTRY_URL says otherwise.
