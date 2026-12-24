@@ -3,7 +3,7 @@ import { formatDate } from "../../lib/format";
 import type { PublishRecord } from "../../lib/registry/records";
 
 interface Props {
-  record: PublishRecord | undefined;
+  record: PublishRecord | null | undefined;
 }
 const { record } = Astro.props;
 ---

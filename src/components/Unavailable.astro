@@ -1,0 +1,7 @@
+---
+import Notice from "./Notice.astro";
+---
+<Notice>
+  <p><strong>The registry isn't answering.</strong></p>
+  <p>This page reads everything from it, so there is nothing to show yet. <a href={`${Astro.url.pathname}${Astro.url.search}`}>Try again</a> in a minute.</p>
+</Notice>

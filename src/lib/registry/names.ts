@@ -15,3 +15,8 @@ export function parseName(text: string): { org: string; pkg: string } | null {
   const [org, pkg, ...rest] = text.trim().split("/");
   return isOrg(org) && isPackage(pkg) && rest.length === 0 ? { org, pkg } : null;
 }
+
+/** By character code, as the registry sorts them. */
+export function compareNames(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}

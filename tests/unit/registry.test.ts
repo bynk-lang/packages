@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { install, skippedReleases } from "../../src/lib/package-view";
 import { BadArchive, openArchive, unpack } from "../../src/lib/registry/archive";
-import { archiveBase, readPackage } from "../../src/lib/registry/client";
+import { archiveBase, readCatalogue, readPackage } from "../../src/lib/registry/client";
 import { defaultRelease, parseIndex } from "../../src/lib/registry/index-file";
 import { parseName } from "../../src/lib/registry/names";
 import { parseRecords } from "../../src/lib/registry/records";
@@ -174,5 +174,13 @@ describe("reading the registry", () => {
     serve((path) => (path.startsWith("/_/meta/") ? new Response("oops", { status: 200 }) : files(path)));
     const read = await readPackage("https://r.example", "acme", "money");
     expect(read.kind === "found" && read.records.size).toBe(0);
+  });
+  it("has no catalogue when the registry has none, or one it can't read", async () => {
+    serve(files);
+    expect((await readCatalogue("https://r.example"))?.packages.length).toBeGreaterThan(0);
+    serve(() => new Response(null, { status: 404 }));
+    expect(await readCatalogue("https://r.example")).toBeNull();
+    serve(() => new Response("{}"));
+    expect(await readCatalogue("https://r.example")).toBeNull();
   });
 });

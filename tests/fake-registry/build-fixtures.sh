@@ -157,6 +157,8 @@ for name, versions in records.items():
     path.write_text(json.dumps({"v": 1, "versions": versions}, separators=(",", ":")))
 PY
 
+python3 "$here/build-catalogue.py" "$reg"
+
 rm -rf "$out"
 mv "$reg" "$out"
 echo "wrote $out"

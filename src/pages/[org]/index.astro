@@ -1,0 +1,29 @@
+---
+// An organisation's packages. Who belongs to it is private to the registry.
+import { REGISTRY_URL } from "astro:env/server";
+import PackageList from "../../components/PackageList.astro";
+import Unavailable from "../../components/Unavailable.astro";
+import Base from "../../layouts/Base.astro";
+import { pageCache } from "../../lib/page-cache";
+import { readCatalogue } from "../../lib/registry/client";
+import { isOrg } from "../../lib/registry/names";
+
+const { org } = Astro.params;
+if (!isOrg(org)) return Astro.rewrite("/404");
+
+const catalogue = await readCatalogue(REGISTRY_URL);
+const packages = catalogue?.packages.filter((p) => p.org === org) ?? [];
+Astro.response.status = !catalogue ? 503 : packages.length > 0 ? 200 : 404;
+Astro.response.headers.set("cache-control", pageCache(catalogue !== null));
+---
+<Base title={org} description={`Packages for Bynk from ${org}.`}>
+  <h1 class="name">{org}</h1>
+  {!catalogue && <Unavailable />}
+  {catalogue && packages.length === 0 && (
+    <Fragment>
+      <p>The registry lists no packages from {org}. A new package takes a couple of minutes to appear.</p>
+      <p><a href="/-/search">See every package</a></p>
+    </Fragment>
+  )}
+  {packages.length > 0 && <PackageList packages={packages} />}
+</Base>

@@ -1,5 +1,14 @@
 ---
+import { REGISTRY_URL } from "astro:env/server";
+import PackageList from "../components/PackageList.astro";
 import Base from "../layouts/Base.astro";
+import { newest } from "../lib/browse";
+import { pageCache } from "../lib/page-cache";
+import { readCatalogue } from "../lib/registry/client";
+
+const catalogue = await readCatalogue(REGISTRY_URL);
+const recent = newest(catalogue?.packages ?? [], 20);
+Astro.response.headers.set("cache-control", pageCache(catalogue !== null));
 ---
 <Base title="Bynk packages">
   <section class="hero">
@@ -10,21 +19,29 @@ import Base from "../layouts/Base.astro";
     </p>
     <form class="hero-search" role="search" action="/-/search" method="get">
       <label class="visually-hidden" for="home-q">Search packages</label>
-      <input id="home-q" name="q" type="search" placeholder="Package name, such as acme/money" />
+      <input id="home-q" name="q" type="search" placeholder="Package or organisation" />
       <button class="button button-primary" type="submit">Search</button>
     </form>
+  </section>
+  <section aria-labelledby="recent-heading">
+    <h2 id="recent-heading" class="label">Recently published</h2>
+    {recent.length > 0 && <PackageList packages={recent} />}
+    {catalogue && recent.length === 0 && <p>Nothing yet.</p>}
+    {!catalogue && <p>The registry isn't answering, so there is no list to show. Try again in a minute.</p>}
+    {catalogue && <p><a href="/-/search">See every package</a></p>}
   </section>
   <section aria-labelledby="publish-heading">
     <h2 id="publish-heading" class="label">Publishing</h2>
     <p>
       Packages are published with <code>bynk publish</code>.
-      See <a href="https://bynk-lang.org/book/">the Book</a> for how to share one.
+      See <a href="https://bynk-lang.org/book/guides/projects-build-and-deployment/publish-a-package/">Publish a package</a> in the Book.
     </p>
   </section>
 </Base>
 
 <style>
   .hero { padding: var(--space-6) 0; }
+  section + section { margin-top: var(--space-6); }
   .lead { max-width: 40rem; }
   .hero-search { display: flex; gap: var(--space-2); max-width: 36rem; margin-top: var(--space-4); }
   .hero-search input { flex: 1; }

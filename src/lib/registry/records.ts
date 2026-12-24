@@ -19,15 +19,20 @@ export function parseRecords(value: unknown): Map<string, PublishRecord> {
   const out = new Map<string, PublishRecord>();
   if (!isObject(value) || value.v !== 1 || !isObject(value.versions)) return out;
   for (const [version, record] of Object.entries(value.versions)) {
-    if (!isObject(record)) continue;
-    const at = record.at;
-    out.set(version, {
-      at: typeof at === "number" && Number.isFinite(at) && Math.abs(at) <= 8.64e15 ? at : null,
-      approximate: record.approximate === true,
-      by: publisher(record.by),
-    });
+    const parsed = parseRecord(record);
+    if (parsed) out.set(version, parsed);
   }
   return out;
+}
+
+export function parseRecord(value: unknown): PublishRecord | null {
+  if (!isObject(value)) return null;
+  const at = value.at;
+  return {
+    at: typeof at === "number" && Number.isFinite(at) && Math.abs(at) <= 8.64e15 ? at : null,
+    approximate: value.approximate === true,
+    by: publisher(value.by),
+  };
 }
 
 function publisher(value: unknown): Publisher | null {

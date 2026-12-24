@@ -56,6 +56,9 @@ code, kbd, pre, .mono {
 }
 
 h1 { font: var(--type-title); margin: 0 0 var(--space-4); }
+/* A package's, organisation's or version's name as a page's title. */
+.name { font: 700 1.75rem / 2.25rem var(--font-mono); overflow-wrap: anywhere; margin-bottom: var(--space-2); }
+.name a { color: inherit; }
 .display { font: var(--type-display); }
 .label { font: var(--type-label); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
 .muted { color: var(--ink-muted); }

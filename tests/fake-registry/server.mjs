@@ -83,6 +83,8 @@ export function handle(req, res) {
   const cache = { ...publicCors, "cache-control": "public, max-age=60" };
   if (path === "/config.json") return serveFixture(res, "config.json", "application/json", cache);
 
+  if (path === "/_/catalogue.json") return serveFixture(res, "_/catalogue.json", "application/json", cache);
+
   const parts = path.split("/").slice(1);
   if (path.startsWith("/_/dl/sha256/") && parts.length === 4 && HEX.test(parts[3])) {
     return serveFixture(res, `_/dl/sha256/${parts[3]}`, "application/vnd.bynk.tree-v1", {

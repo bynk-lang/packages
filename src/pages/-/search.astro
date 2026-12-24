@@ -1,17 +1,80 @@
 ---
-// Until browse and search arrive, this finds a package by its full name.
+import { REGISTRY_URL } from "astro:env/server";
+import PackageList from "../../components/PackageList.astro";
+import Unavailable from "../../components/Unavailable.astro";
 import Base from "../../layouts/Base.astro";
+import { nearMisses, PAGE_SIZE, search } from "../../lib/browse";
+import { packagePath } from "../../lib/package-view";
+import { pageCache } from "../../lib/page-cache";
+import { readCatalogue } from "../../lib/registry/client";
 import { parseName } from "../../lib/registry/names";
 
-const query = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 200);
+const params = Astro.url.searchParams;
+const query = (params.get("q") ?? "").trim().slice(0, 200);
+const withYanked = params.get("yanked") === "1";
 const name = parseName(query.toLowerCase());
-if (name) return Astro.redirect(`/${name.org}/${name.pkg}`, 302);
+const full = name && `${name.org}/${name.pkg}`;
+
+const catalogue = await readCatalogue(REGISTRY_URL);
+// A package's full name goes straight to it. Without the list, its page can
+// still say whether it exists.
+if (full && (!catalogue || catalogue.packages.some((p) => p.name === full))) {
+  return Astro.redirect(packagePath(full), 302);
+}
+
+const all = search(catalogue?.packages ?? [], query);
+const live = all.filter((p) => p.latest !== null);
+const matches = withYanked ? all : live;
+const yanked = all.length - live.length;
+const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
+const page = Math.min(pages, Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1));
+const near = name && matches.length === 0 && catalogue ? nearMisses(catalogue.packages, name.org, name.pkg) : [];
+
+/** This search with some of its settings changed. */
+function link(change: { page?: number; yanked?: boolean }): string {
+  const next = new URLSearchParams();
+  if (query) next.set("q", query);
+  if (change.yanked ?? withYanked) next.set("yanked", "1");
+  if (change.page && change.page > 1) next.set("page", String(change.page));
+  const text = next.toString();
+  return text ? `/-/search?${text}` : "/-/search";
+}
+
+if (!catalogue) Astro.response.status = 503;
+Astro.response.headers.set("cache-control", pageCache(catalogue !== null));
+const heading = query ? `Packages matching “${query}”` : "All packages";
 ---
-<Base title="Search" query={query}>
-  <h1>Search</h1>
-  {query !== "" && <p>“{query}” isn't a full package name.</p>}
-  <p>
-    Search by a package's full name, <code>organisation/package</code>, such as <code>acme/money</code>.
-    Searching by part of a name isn't here yet.
-  </p>
+<Base title={heading} query={query}>
+  <h1>{heading}</h1>
+  {!catalogue ? <Unavailable /> : (
+    <Fragment>
+      <p class="muted">
+        {matches.length === 1 ? "1 package" : `${matches.length} packages`}{pages > 1 && `, page ${page} of ${pages}`}.
+        {yanked > 0 && !withYanked && <Fragment>{" "}<a href={link({ yanked: true })}>Include {yanked} with every version yanked</a></Fragment>}
+        {withYanked && <Fragment>{" "}<a href={link({ yanked: false })}>Leave out packages with every version yanked</a></Fragment>}
+      </p>
+      {!catalogue.complete && <p class="muted">The registry's list is longer than this site reads, so some packages may be missing here.</p>}
+      {matches.length > 0 && <PackageList packages={matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)} />}
+      {matches.length === 0 && full && (
+        <p>A package published in the last couple of minutes may not be listed yet: <a href={packagePath(full)}>look for {full}</a>.</p>
+      )}
+      {near.length > 0 && (
+        <Fragment>
+          <h2 class="label">Did you mean</h2>
+          <PackageList packages={near} />
+        </Fragment>
+      )}
+      {pages > 1 && (
+        <nav class="pages" aria-label="Pages of results">
+          {page > 1 && <a class="button" rel="prev" href={link({ page: page - 1 })}>Previous</a>}
+          {page < pages && <a class="button" rel="next" href={link({ page: page + 1 })}>Next</a>}
+        </nav>
+      )}
+    </Fragment>
+  )}
 </Base>
+
+<style>
+  h1 { overflow-wrap: anywhere; }
+  .pages { display: flex; gap: var(--space-2); margin-top: var(--space-4); }
+</style>
