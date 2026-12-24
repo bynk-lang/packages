@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base title="Bynk packages">
+  <section class="hero">
+    <h1 class="display">Packages for Bynk</h1>
+    <p class="lead muted">
+      Find a package on the first-party registry, read what it does and what it needs,
+      and add it to your <code>bynk.toml</code>.
+    </p>
+    <form class="hero-search" role="search" action="/search" method="get">
+      <label class="visually-hidden" for="home-q">Search packages</label>
+      <input id="home-q" name="q" type="search" placeholder="Package, organisation or description" />
+      <button class="button button-primary" type="submit">Search</button>
+    </form>
+  </section>
+  <section aria-labelledby="publish-heading">
+    <h2 id="publish-heading" class="label">Publishing</h2>
+    <p>
+      Packages are published with <code>bynk publish</code>.
+      See <a href="https://bynk-lang.org/book/">the Book</a> for how to share one.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .hero { padding: var(--space-6) 0; }
+  .lead { max-width: 40rem; }
+  .hero-search { display: flex; gap: var(--space-2); max-width: 36rem; margin-top: var(--space-4); }
+  .hero-search input { flex: 1; }
+</style>

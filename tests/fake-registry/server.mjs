@@ -1,0 +1,100 @@
+// A fake registry for development and tests: the protocol's read paths and the
+// account API's shapes, from fixtures, with the real registry's CORS rules
+// (bynk-lang/registry#41). It grows with each slice; nothing here signs or
+// verifies anything.
+//
+//   node tests/fake-registry/server.mjs [port]     (default 8788)
+//   UI_ORIGIN=http://localhost:4321                 (the origin granted credentials)
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+const port = Number(process.argv[2] ?? process.env.PORT ?? 8788);
+const uiOrigins = (process.env.UI_ORIGIN ?? "http://localhost:4321,http://localhost:5173").split(",");
+const fixtures = fileURLToPath(new URL("./fixtures/", import.meta.url));
+
+const ORG = /^[a-z][a-z0-9-]{0,63}$/;
+const PACKAGE = /^[a-z][a-z0-9_]{0,63}$/;
+const HEX = /^[0-9a-f]{64}$/;
+
+function problem(res, status, error, message, headers = {}) {
+  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", ...headers });
+  res.end(JSON.stringify({ error, message }));
+}
+
+async function serveFixture(res, path, contentType, headers) {
+  try {
+    const body = await readFile(fixtures + path);
+    res.writeHead(200, { "content-type": contentType, ...headers });
+    res.end(body);
+  } catch {
+    problem(res, 404, "not_found", "no such object", headers);
+  }
+}
+
+export function handle(req, res) {
+  const url = new URL(req.url ?? "/", "http://fake");
+  const origin = req.headers.origin;
+  const path = url.pathname;
+
+  // The read paths: any origin, no credentials, no Vary on origin.
+  const publicCors = { "access-control-allow-origin": "*" };
+  // The account API: the UI's exact origin, with credentials.
+  const accountCors =
+    origin && uiOrigins.includes(origin)
+      ? {
+          "access-control-allow-origin": origin,
+          "access-control-allow-credentials": "true",
+          vary: "Origin",
+        }
+      : {};
+
+  if (path.startsWith("/account/")) {
+    if (req.method === "OPTIONS") {
+      res.writeHead(204, {
+        ...accountCors,
+        ...(accountCors["access-control-allow-origin"]
+          ? {
+              "access-control-allow-methods": "GET, POST, PUT, DELETE",
+              "access-control-allow-headers": "authorization, content-type, x-bynk-ui",
+              "access-control-max-age": "600",
+            }
+          : {}),
+      });
+      return res.end();
+    }
+    if (path === "/account/me" && req.method === "GET") {
+      return problem(res, 401, "unauthorised", "sign in first", accountCors);
+    }
+    return problem(res, 404, "not_found", "no such route", accountCors);
+  }
+
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, { ...publicCors, "access-control-allow-methods": "GET, HEAD" });
+    return res.end();
+  }
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    return problem(res, 405, "method_not_allowed", "read paths are GET only", publicCors);
+  }
+
+  const cache = { ...publicCors, "cache-control": "public, max-age=60" };
+  if (path === "/config.json") return serveFixture(res, "config.json", "application/json", cache);
+
+  const parts = path.split("/").filter(Boolean);
+  if (parts.length === 3 && parts[0] === "dl" && parts[1] === "sha256" && HEX.test(parts[2])) {
+    return serveFixture(res, `dl/${parts[2]}`, "application/vnd.bynk.tree-v1", {
+      ...publicCors,
+      "cache-control": "public, max-age=31536000, immutable",
+    });
+  }
+  if (parts.length === 2 && ORG.test(parts[0]) && PACKAGE.test(parts[1])) {
+    return serveFixture(res, `index/${parts[0]}/${parts[1]}`, "application/x-ndjson", cache);
+  }
+  return problem(res, 404, "not_found", "no such object", publicCors);
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  createServer(handle).listen(port, () => {
+    console.log(`fake registry on http://localhost:${port} (UI origins: ${uiOrigins.join(", ")})`);
+  });
+}

@@ -1,0 +1,28 @@
+---
+const year = new Date().getUTCFullYear();
+---
+<footer class="site-footer">
+  <nav aria-label="Elsewhere">
+    <ul>
+      <li><a href="https://bynk-lang.org/">Docs</a></li>
+      <li><a href="https://playground.bynk-lang.dev/">Playground</a></li>
+      <li><a href="/privacy">Privacy</a></li>
+      <li><a href="https://github.com/bynk-lang/packages">Source</a></li>
+    </ul>
+  </nav>
+  <p class="muted">Bynk is MIT or Apache-2.0. © {year} the Bynk contributors.</p>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-top: 1px solid var(--line);
+    background: var(--surface-panel);
+  }
+  ul { display: flex; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  p { margin: 0; }
+</style>

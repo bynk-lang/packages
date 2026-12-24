@@ -1,0 +1,53 @@
+---
+import BynkMark from "./BynkMark.astro";
+
+interface Props {
+  /** The search query to show, on the search page. */
+  query?: string | undefined;
+}
+const { query = "" } = Astro.props;
+---
+<header class="site-header">
+  <a class="wordmark" href="/">
+    <BynkMark />
+    <span>Bynk<span class="stop">.</span></span>
+    <span class="product">packages</span>
+  </a>
+  <form class="header-search" role="search" action="/search" method="get">
+    <label class="visually-hidden" for="header-q">Search packages</label>
+    <input id="header-q" name="q" type="search" placeholder="Search packages" value={query} autocomplete="off" />
+  </form>
+  <nav class="header-actions" aria-label="Site">
+    <button class="button" type="button" data-theme-switch>
+      <span data-theme-label>Light theme</span>
+    </button>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface-panel);
+    border-bottom: 1px solid var(--line);
+  }
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink);
+    text-decoration: none;
+    font: 700 1.25rem / 1.75rem var(--font-sans);
+  }
+  .stop { color: var(--brand-text); }
+  .product { font: var(--type-body); color: var(--ink-muted); }
+  .header-search { flex: 1; max-width: 28rem; margin-left: auto; }
+  .header-search input { width: 100%; }
+  .header-actions { display: flex; gap: var(--space-2); }
+  @media (max-width: 640px) {
+    .site-header { flex-wrap: wrap; }
+    .header-search { order: 3; flex-basis: 100%; max-width: none; }
+  }
+</style>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 340 244">
+  <style>
+    .b { fill: #f2b134 } .a { fill: #0b6b5c } .i { fill: #1b2421 }
+    .r { fill: #ffffff; stroke: #7d8a83; stroke-width: 2 }
+    @media (prefers-color-scheme: dark) {
+      .a { fill: #3cc4a6 } .i { fill: #e8efe9 } .r { fill: #1d2825; stroke: #5f7a70 }
+    }
+  </style>
+  <rect class="b" x="0" y="0" width="200" height="144" rx="14"/>
+  <rect class="a" x="216" y="0" width="120" height="144" rx="14"/>
+  <rect class="i" x="0" y="160" width="120" height="80" rx="14"/>
+  <rect class="r" x="136" y="160" width="200" height="80" rx="14"/>
+</svg>

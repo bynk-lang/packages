@@ -1,0 +1,20 @@
+# Keeps the pinned GitHub Actions and the npm dependencies current. Actions are
+# pinned by commit SHA, so updates arrive as one grouped pull request a week.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      astro:
+        patterns: ["astro", "@astrojs/*"]
+      tests:
+        patterns: ["vitest", "@playwright/test", "@axe-core/*"]

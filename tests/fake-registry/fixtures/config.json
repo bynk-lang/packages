@@ -1,0 +1,8 @@
+{
+  "protocol": 1,
+  "id": "fake",
+  "dl": "dl",
+  "auth": "none",
+  "api": "api",
+  "keys": [{ "key": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" }]
+}
