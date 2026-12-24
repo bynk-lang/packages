@@ -37,8 +37,8 @@ npm run dev                    # the UI on http://localhost:4321, reading it
 
 | Path | What |
 |---|---|
-| `src/pages/` | Routes: `/<org>/<package>[/<version>]`, and the site's own under `/-/`, which no organisation's name can be |
-| `src/lib/registry/` | The registry's formats (index lines, archives, publish records) and the Worker's reads of it |
+| `src/pages/` | Routes: `/<org>[/<package>[/<version>]]`, and the site's own under `/-/`, which no organisation's name can be |
+| `src/lib/registry/` | The registry's formats (index lines, archives, publish records, the catalogue) and the Worker's reads of it |
 | `src/lib/readme/` | A readme as HTML, and the sanitiser it goes through |
 | `src/scripts/` | What a page adds in the browser |
 | `src/layouts/Base.astro` | The page frame: header, skip link, footer |

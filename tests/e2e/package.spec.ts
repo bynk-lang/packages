@@ -155,7 +155,7 @@ test("what doesn't exist is a 404, and a registry in trouble is a 503", async ({
 
 test("searching for a full name goes to the package", async ({ page }) => {
   await page.goto("/");
-  await page.getByPlaceholder("Package name, such as acme/money").fill("acme/money");
+  await page.getByPlaceholder("Package or organisation").fill("acme/money");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/acme\/money$/);
 });

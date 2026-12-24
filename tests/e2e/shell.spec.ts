@@ -29,7 +29,7 @@ test("the home page offers search and carries the security headers", async ({ pa
 
 test("searching goes to the search page with the query", async ({ page }) => {
   await page.goto("/");
-  await page.getByPlaceholder("Package name, such as acme/money").fill("money");
+  await page.getByPlaceholder("Package or organisation").fill("money");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/-\/search\?q=money$/);
 });
@@ -65,7 +65,7 @@ test("the skip link moves focus to the content", async ({ page, isMobile }) => {
 });
 
 for (const theme of ["dark", "light"] as const) {
-  for (const path of ["/", "/-/privacy", "/-/search?q=money", "/no/such/page"]) {
+  for (const path of ["/", "/-/privacy", "/-/search?q=money", "/-/search?q=acme/mony", "/acme", "/no/such/page"]) {
     test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("bynk-theme", value), theme);
       await page.goto(path);

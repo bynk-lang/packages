@@ -2,6 +2,7 @@
  * The registry's public reads, from the Worker. Each has a time limit and one
  * retry; a read that still fails is `unavailable`, never "not found".
  */
+import { parseCatalogue, type Catalogue } from "./catalogue";
 import { parseIndex, type PackageIndex } from "./index-file";
 import { parseRecords, type PublishRecord } from "./records";
 
@@ -30,6 +31,17 @@ export async function readPackage(registry: string, org: string, pkg: string): P
     };
   } catch {
     return { kind: "unavailable" };
+  }
+}
+
+/** The list of packages, or `null` when the registry didn't give a usable one. */
+export async function readCatalogue(registry: string): Promise<Catalogue | null> {
+  const response = await read(registry, "/_/catalogue.json");
+  if (!response?.ok) return null;
+  try {
+    return parseCatalogue(await response.json());
+  } catch {
+    return null;
   }
 }
 

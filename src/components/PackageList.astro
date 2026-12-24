@@ -1,0 +1,28 @@
+---
+// Packages from the catalogue, each with its latest version and when that was
+// published.
+import { packagePath } from "../lib/package-view";
+import type { Listing } from "../lib/registry/catalogue";
+import Published from "./package/Published.astro";
+
+interface Props {
+  packages: Listing[];
+}
+const { packages } = Astro.props;
+---
+<ul class="packages">
+  {packages.map((p) => (
+    <li>
+      <a class="mono" href={packagePath(p.name)}>{p.name}</a>
+      <span class="mono muted">{p.latest ?? "yanked"}</span>
+      {p.published?.at != null && <span class="muted when"><Published record={p.published} /></span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .packages { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+  a { font-weight: 700; overflow-wrap: anywhere; }
+  .when { margin-left: auto; }
+</style>
