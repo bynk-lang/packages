@@ -4,6 +4,9 @@
 // rules (bynk-lang/registry#41). It grows with each slice; nothing here signs or
 // verifies anything.
 //
+// Signing in takes no password: it makes a new session, with its own copy of the
+// account data in accounts.mjs.
+//
 // `unavailable/<any package>` answers 503, as a registry in trouble does.
 //
 //   node tests/fake-registry/server.mjs [port]     (default 8788)
@@ -11,6 +14,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { answerAccount } from "./accounts.mjs";
 
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8788);
 const uiOrigins = (process.env.UI_ORIGIN ?? "http://localhost:4321,http://localhost:5173").split(",");
@@ -59,17 +63,14 @@ export function handle(req, res) {
         ...(accountCors["access-control-allow-origin"]
           ? {
               "access-control-allow-methods": "GET, POST, PUT, DELETE",
-              "access-control-allow-headers": "authorization, content-type, x-bynk-ui",
+              "access-control-allow-headers": "content-type, authorization",
               "access-control-max-age": "600",
             }
           : {}),
       });
       return res.end();
     }
-    if (path === "/_/account/me" && req.method === "GET") {
-      return problem(res, 401, "unauthorised", "sign in first", accountCors);
-    }
-    return problem(res, 404, "not_found", "no such route", accountCors);
+    return answerAccount(req, res, url, { cors: accountCors, origins: uiOrigins });
   }
 
   if (req.method === "OPTIONS") {

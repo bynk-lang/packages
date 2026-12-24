@@ -22,6 +22,9 @@ npm run fake-registry          # a fake registry on http://localhost:8788
 npm run dev                    # the UI on http://localhost:4321, reading it
 ```
 
+Signing in against the fake registry needs no password and gives a made-up
+person with three organisations.
+
 `REGISTRY_URL` points the UI at another registry, such as staging
 (`https://registry-staging.bynk-lang.dev`, which grants `localhost:5173` and
 `localhost:8787` credentialed access).
@@ -40,7 +43,8 @@ npm run dev                    # the UI on http://localhost:4321, reading it
 | `src/pages/` | Routes: `/<org>[/<package>[/<version>]]`, and the site's own under `/-/`, which no organisation's name can be |
 | `src/lib/registry/` | The registry's formats (index lines, archives, publish records, the catalogue) and the Worker's reads of it |
 | `src/lib/readme/` | A readme as HTML, and the sanitiser it goes through |
-| `src/scripts/` | What a page adds in the browser |
+| `src/lib/account/` | The registry's account API, called from the browser with its cookie |
+| `src/scripts/` | What a page adds in the browser; `account/` fills the signed-in pages |
 | `src/layouts/Base.astro` | The page frame: header, skip link, footer |
 | `src/components/` | Components; `BynkMark` is the design system's mark |
 | `src/styles/tokens.css` | The Bynk Playground design system's tokens (an interim copy, see below) |
@@ -64,6 +68,11 @@ docs site) exposes them for a plain Astro site. Change a value in the design
 system first.
 
 ## Security
+
+Signing in is the registry's: its cookie is `HttpOnly`, and this site's code
+sends it without ever seeing it. Only the signed-in pages under `/-/account`
+call the account API. The browser remembers your login, as a label for the
+header.
 
 Everything a package says is a stranger's text. The browser reads its archive
 only after checking it against the checksum in the registry's index, and a

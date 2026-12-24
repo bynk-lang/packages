@@ -21,8 +21,13 @@ const { query = "" } = Astro.props;
     <button class="button" type="button" data-theme-switch>
       <span data-theme-label>Light theme</span>
     </button>
+    <a class="button account" href="/-/account" data-account>Sign in</a>
   </nav>
 </header>
+
+<script>
+  import "../scripts/header";
+</script>
 
 <style>
   .site-header {
@@ -46,9 +51,12 @@ const { query = "" } = Astro.props;
   .header-search { flex: 1; max-width: 28rem; margin-left: auto; }
   .header-search input { width: 100%; }
   .header-actions { display: flex; gap: var(--space-2); }
+  .account { display: block; max-width: 10rem; line-height: 2.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 640px) {
     .site-header { flex-wrap: wrap; }
     .header-search { order: 3; flex-basis: 100%; max-width: none; }
     .header-actions { margin-left: auto; }
+    .product { display: none; }
+    .account { max-width: 7.5rem; }
   }
 </style>

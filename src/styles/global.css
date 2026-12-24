@@ -98,6 +98,11 @@ input[type="search"], input[type="text"] {
   border: 1px solid var(--line-strong); border-radius: var(--radius-md);
 }
 
+.button:disabled { opacity: 0.6; cursor: default; }
+
+/* A state in words, beside what it is about. */
+.tag { padding: 0 var(--space-1); font: var(--type-label); color: var(--ink-muted); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+
 @media (prefers-reduced-motion: no-preference) {
   .fade-in { animation: fade-in 120ms ease-out; }
 }
