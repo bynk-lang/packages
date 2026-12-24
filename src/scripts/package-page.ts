@@ -6,6 +6,7 @@
  * or through the readme's sanitiser.
  */
 import { parse } from "smol-toml";
+import { h } from "../lib/dom";
 import { formatSize } from "../lib/format";
 import { BadArchive, openArchive, type Tree } from "../lib/registry/archive";
 import { repositoryFile, repositoryUrl } from "../lib/repository";
@@ -228,8 +229,10 @@ function showFiles(page: HTMLElement, tree: Tree): void {
         () => {
           const text = document.createElement("pre");
           text.tabIndex = 0;
-          text.textContent = new TextDecoder().decode(bytes);
+          const code = new TextDecoder().decode(bytes);
+          text.textContent = code;
           details.append(text);
+          void colour(text, code, path);
         },
         { once: true },
       );
@@ -241,6 +244,17 @@ function showFiles(page: HTMLElement, tree: Tree): void {
   }
   page.querySelector<HTMLElement>("[data-files-tab]")!.hidden = false;
   if (location.hash === "#files") dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
+/** Colours a file already on show. It reads just as well if that fails. */
+async function colour(element: HTMLElement, code: string, path: string): Promise<void> {
+  try {
+    const { highlight } = await import("../lib/highlight");
+    const pieces = await highlight(code, path);
+    if (pieces) element.replaceChildren(...pieces.map(({ text, kind }) => (kind ? h("span", { class: kind }, text) : text)));
+  } catch {
+    // Left plain.
+  }
 }
 
 function imageUrl(tree: Tree, path: string): string | null {

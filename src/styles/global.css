@@ -107,3 +107,12 @@ input[type="search"], input[type="text"], input[type="number"] {
   .fade-in { animation: fade-in 120ms ease-out; }
 }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* Code colours: the classes `src/lib/highlight.ts` gives. */
+.syn-keyword { color: var(--syn-keyword); }
+.syn-type { color: var(--syn-type); }
+.syn-string { color: var(--syn-string); }
+.syn-number { color: var(--syn-number); }
+.syn-comment { color: var(--syn-comment); }
+.syn-capability { color: var(--syn-capability); }
+.syn-interpolation { color: var(--syn-interpolation); }
