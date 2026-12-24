@@ -71,6 +71,25 @@ test("tabs work with the pointer, the keyboard and the address", async ({ page }
   await expect(page.getByText('name = "acme/money"')).toBeVisible();
 });
 
+test("a file is coloured, and stays the file it was", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  await page.goto("/acme/tokens#files");
+  await page.locator("summary", { hasText: "src/tokens.bynk" }).click();
+  const file = page.locator("[data-file-list] pre");
+  await expect(file.locator(".syn-keyword").first()).toHaveText("adapter");
+  await expect(file.locator(".syn-string").first()).toContainText("./tokens.binding.ts");
+  expect(await file.textContent()).toMatch(/^adapter tokens \{\n\tbinding "[^"]+" requires/);
+  expect(problems).toEqual([]);
+});
+
+test("a file is still shown when its colours can't be", async ({ page }) => {
+  await page.route(/highlight/, (route) => route.abort());
+  await page.goto("/acme/tokens#files");
+  await page.locator("summary", { hasText: "src/tokens.bynk" }).click();
+  await expect(page.locator("[data-file-list] pre")).toContainText("adapter tokens {");
+});
+
 test("a version's page pins that version and shows its checksum", async ({ page }) => {
   await page.goto("/acme/money/1.0.0");
   await expect(page.locator("[data-install]")).toHaveText('money = { package = "acme/money", version = "=1.0.0" }');
@@ -197,4 +216,12 @@ for (const theme of ["dark", "light"] as const) {
       expect(results.violations).toEqual([]);
     });
   }
+  test(`coloured files have no accessibility violations (${theme})`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("bynk-theme", value), theme);
+    await page.goto("/acme/tokens#files");
+    for (const summary of await page.locator("[data-file-list] summary").all()) await summary.click();
+    await expect(page.locator("[data-file-list] pre:has(span)")).toHaveCount(await page.locator("[data-file-list] pre").count());
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(results.violations).toEqual([]);
+  });
 }

@@ -28,6 +28,7 @@
   --syn-number: #ffb08a;
   --syn-comment: #8a9c94;
   --syn-capability: #3cc4a6;
+  --syn-interpolation: #d0a6f5;
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
@@ -51,6 +52,7 @@
   --syn-number: #a3410f;
   --syn-comment: #5f6b65;
   --syn-capability: #0b6b5c;
+  --syn-interpolation: #6b3a96;
   --shadow-pop: 0 8px 24px rgba(27, 36, 33, 0.16);
 }
 

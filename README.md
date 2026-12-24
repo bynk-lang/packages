@@ -43,6 +43,7 @@ person with three organisations.
 | `src/pages/` | Routes: `/<org>[/<package>[/<version>]]`, and the site's own under `/-/`, which no organisation's name can be |
 | `src/lib/registry/` | The registry's formats (index lines, archives, publish records, the catalogue) and the Worker's reads of it |
 | `src/lib/readme/` | A readme as HTML, and the sanitiser it goes through |
+| `src/lib/highlight.ts` | Colours for the Files tab, from the docs site's grammar in `src/vendor/bynk/` |
 | `src/lib/account/` | The registry's account API, called from the browser with its cookie |
 | `src/scripts/` | What a page adds in the browser; `account/` fills the signed-in pages |
 | `src/layouts/Base.astro` | The page frame: header, skip link, footer |
