@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AccountApi, nameForLogin, sentence } from "../../src/lib/account/api";
+import { publishWorkflow } from "../../src/lib/account/workflow";
 
 const api = new AccountApi("https://registry.example");
 afterEach(() => vi.unstubAllGlobals());
@@ -51,4 +52,32 @@ it("maps a login to a name as the registry does", () => {
 it("makes a sentence of the registry's clause", () => {
   expect(sentence("sign in first")).toBe("Sign in first.");
   expect(sentence("Done.")).toBe("Done.");
+});
+
+it("reads an organisation's optional values as plain ones", async () => {
+  const publisher = { id: "p", repository: "acme/money", workflow: ".github/workflows/p.yml", can: ["publish"] };
+  answer(() =>
+    Response.json({
+      name: "acme",
+      github: { kind: "Some", value: { kind: "org", login: "acme", state: "current" } },
+      trusted: [{ ...publisher, environment: { kind: "None" } }, { ...publisher, environment: { kind: "Some", value: "release" } }],
+    }),
+  );
+  const view = await api.organisation("acme");
+  expect(view).toMatchObject({ ok: true, data: { github: { state: "current" }, trusted: [{ environment: null }, { environment: "release" }] } });
+});
+
+describe("the publishing workflow", () => {
+  it("asks for no secret, and names the organisation and the registry", () => {
+    const text = publishWorkflow("https://registry.example", "acme", { environment: null });
+    expect(text).toContain("id-token: write");
+    expect(text).toContain("https://registry.example/_/account/trusted/exchange");
+    expect(text).toContain(`-d '{"org":"acme"}'`);
+    expect(text).not.toContain("secrets.");
+    expect(text).not.toContain("environment:");
+  });
+  it("keeps an environment's name on its own line", () => {
+    const text = publishWorkflow("https://registry.example", "acme", { environment: 'a"\n  evil: 1' });
+    expect(text).toContain('    environment: "a\\"\\n  evil: 1"\n');
+  });
 });

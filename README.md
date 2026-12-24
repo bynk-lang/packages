@@ -72,7 +72,8 @@ system first.
 Signing in is the registry's: its cookie is `HttpOnly`, and this site's code
 sends it without ever seeing it. Only the signed-in pages under `/-/account`
 call the account API. The browser remembers your login, as a label for the
-header.
+header. A new publish token is shown once, in the page alone: it is never stored,
+and leaving before it is saved asks first.
 
 Everything a package says is a stranger's text. The browser reads its archive
 only after checking it against the checksum in the registry's index, and a

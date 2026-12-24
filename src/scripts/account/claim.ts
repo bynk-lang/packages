@@ -65,7 +65,7 @@ function claimed(org: string, held: boolean): void {
     held
       ? h("p", {}, "It is held, so nobody can publish under it.")
       : h("p", {}, "Next, ", h("a", { href: "https://bynk-lang.org/book/guides/projects-build-and-deployment/publish-a-package/" }, "publish a package"), " under it."),
-    h("p", {}, h("a", { href: "/-/account" }, "Your organisations")),
+    h("p", {}, h("a", { href: `/-/account/orgs/${org}` }, "Manage it"), ", or see all ", h("a", { href: "/-/account" }, "your organisations"), "."),
   );
   heading.focus();
 }

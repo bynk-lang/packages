@@ -28,6 +28,50 @@ export interface OrgSummary {
   blocked: boolean;
 }
 
+export interface Person {
+  id: number;
+  login: string;
+}
+
+export interface TokenInfo {
+  id: string;
+  can: Capability[];
+  /** Epoch milliseconds. */
+  expiresAt: number;
+  note: string;
+  /** The minter's GitHub id. */
+  mintedBy: number;
+}
+
+export type Capability = "publish" | "yank";
+
+export interface TrustedPublisher {
+  id: string;
+  repository: string;
+  workflow: string;
+  environment: string | null;
+  can: Capability[];
+}
+
+export interface Binding {
+  kind: "user" | "org";
+  login: string;
+  /** As the registry last found it on GitHub. */
+  state: "current" | "app_missing" | "owner_lapsed" | "gone";
+}
+
+export interface OrgView {
+  name: string;
+  owner: Person;
+  members: Person[];
+  blocked: boolean;
+  tokens: TokenInfo[];
+  trusted: TrustedPublisher[];
+  /** The GitHub account the name belongs to, if it is bound to one. */
+  github: Binding | null;
+  teams: { id: number; slug: string }[];
+}
+
 const TIME_LIMIT_MS = 20_000;
 
 export class AccountApi {
@@ -50,6 +94,66 @@ export class AccountApi {
 
   claim(org: string, block: boolean): Promise<Answer<{ org: string }>> {
     return this.call("POST", `orgs/${encodeURIComponent(org)}`, { block });
+  }
+
+  async organisation(org: string): Promise<Answer<OrgView>> {
+    const answer = await this.call<OrgView>("GET", `orgs/${org}`);
+    if (!answer.ok) return answer;
+    const { data } = answer;
+    return {
+      ok: true,
+      data: {
+        ...data,
+        github: optional(data.github),
+        trusted: data.trusted.map((t) => ({ ...t, environment: optional(t.environment) })),
+      },
+    };
+  }
+
+  setBlocked(org: string, blocked: boolean): Promise<Answer<unknown>> {
+    return this.call("PUT", `orgs/${org}/blocked`, { blocked });
+  }
+
+  addMember(org: string, login: string): Promise<Answer<unknown>> {
+    return this.call("PUT", `orgs/${org}/members/${encodeURIComponent(login)}`);
+  }
+
+  removeMember(org: string, id: number): Promise<Answer<unknown>> {
+    return this.call("DELETE", `orgs/${org}/members/${id}`);
+  }
+
+  addTeam(org: string, slug: string): Promise<Answer<unknown>> {
+    return this.call("PUT", `orgs/${org}/teams/${encodeURIComponent(slug)}`);
+  }
+
+  removeTeam(org: string, id: number): Promise<Answer<unknown>> {
+    return this.call("DELETE", `orgs/${org}/teams/${id}`);
+  }
+
+  mint(org: string, request: { can: Capability[]; days: number; note: string }): Promise<Answer<{ token: string; info: TokenInfo }>> {
+    return this.call("POST", `orgs/${org}/tokens`, request);
+  }
+
+  revoke(org: string, id: string): Promise<Answer<unknown>> {
+    return this.call("DELETE", `orgs/${org}/tokens/${encodeURIComponent(id)}`);
+  }
+
+  trust(org: string, publisher: Omit<TrustedPublisher, "id">): Promise<Answer<unknown>> {
+    return this.call("POST", `orgs/${org}/trusted`, publisher);
+  }
+
+  distrust(org: string, id: string): Promise<Answer<unknown>> {
+    return this.call("DELETE", `orgs/${org}/trusted/${encodeURIComponent(id)}`);
+  }
+
+  /** Asks GitHub about the organisation's account again; may make the caller its owner. */
+  verify(org: string): Promise<Answer<{ state: Binding["state"]; adopted: boolean }>> {
+    return this.call("POST", `orgs/${org}/verify`);
+  }
+
+  /** Ties a name claimed for someone by the operators to its GitHub account. */
+  bind(org: string): Promise<Answer<unknown>> {
+    return this.call("POST", `orgs/${org}/bind`);
   }
 
   renew(): Promise<Answer<{ renewed: boolean; retryAfter: number }>> {
@@ -98,6 +202,15 @@ export class AccountApi {
       message: typeof message === "string" && message !== "" ? sentence(message) : `The registry answered ${response.status}.`,
     };
   }
+}
+
+/** An optional value as the registry writes it (`{"kind":"Some","value":…}`), or plain. */
+export function optional<T>(value: unknown): T | null {
+  if (typeof value === "object" && value !== null && "kind" in value) {
+    if (value.kind === "None") return null;
+    if (value.kind === "Some" && "value" in value) return value.value as T;
+  }
+  return (value ?? null) as T | null;
 }
 
 /** The registry writes a message as a clause; a page shows it as a sentence. */

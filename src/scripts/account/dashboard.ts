@@ -30,14 +30,15 @@ void signedIn(async (me) => {
 
 function row(org: OrgSummary, catalogue: Catalogue | null): HTMLElement {
   const count = catalogue?.packages.filter((p) => p.org === org.name).length ?? 0;
+  const packages = count === 1 ? "1 package" : `${count} packages`;
   return h(
     "li",
     {},
-    count > 0 ? h("a", { class: "mono", href: `/${org.name}` }, org.name) : h("span", { class: "mono" }, org.name),
+    h("a", { class: "mono", href: `/-/account/orgs/${org.name}` }, org.name),
     h("span", { class: "muted" }, org.role === "owner" ? "Owner" : "Member"),
     org.blocked && h("span", { class: "tag" }, "Held, not publishing"),
     // A held name's packages aren't in the list, so there is nothing to count.
-    catalogue && !org.blocked && h("span", { class: "muted count" }, count === 1 ? "1 package" : `${count} packages`),
+    catalogue && !org.blocked && h("span", { class: "muted count" }, count > 0 ? h("a", { href: `/${org.name}` }, packages) : packages),
   );
 }
 
