@@ -19,7 +19,7 @@
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
     "@fontsource-variable/instrument-sans": "^5.3.1",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "dompurify": "^3.5.2",
     "markdown-it": "^15.2.1",
     "smol-toml": "^1.9.1"
@@ -27,7 +27,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "cf": "^1.1.0",
     "jsdom": "^31.3.0",
     "typescript": "^6.0.3",
