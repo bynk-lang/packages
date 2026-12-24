@@ -8,9 +8,9 @@ import Base from "../layouts/Base.astro";
       Find a package on the first-party registry, read what it does and what it needs,
       and add it to your <code>bynk.toml</code>.
     </p>
-    <form class="hero-search" role="search" action="/search" method="get">
+    <form class="hero-search" role="search" action="/-/search" method="get">
       <label class="visually-hidden" for="home-q">Search packages</label>
-      <input id="home-q" name="q" type="search" placeholder="Package, organisation or description" />
+      <input id="home-q" name="q" type="search" placeholder="Package name, such as acme/money" />
       <button class="button button-primary" type="submit">Search</button>
     </form>
   </section>

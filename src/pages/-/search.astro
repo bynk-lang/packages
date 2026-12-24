@@ -1,0 +1,17 @@
+---
+// Until browse and search arrive, this finds a package by its full name.
+import Base from "../../layouts/Base.astro";
+import { parseName } from "../../lib/registry/names";
+
+const query = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 200);
+const name = parseName(query.toLowerCase());
+if (name) return Astro.redirect(`/${name.org}/${name.pkg}`, 302);
+---
+<Base title="Search" query={query}>
+  <h1>Search</h1>
+  {query !== "" && <p>“{query}” isn't a full package name.</p>}
+  <p>
+    Search by a package's full name, <code>organisation/package</code>, such as <code>acme/money</code>.
+    Searching by part of a name isn't here yet.
+  </p>
+</Base>

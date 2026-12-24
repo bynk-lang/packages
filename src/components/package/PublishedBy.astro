@@ -1,0 +1,15 @@
+---
+// Who published a version, at organisation level: the registry never says which
+// member it was.
+import type { PublishRecord } from "../../lib/registry/records";
+
+interface Props {
+  record: PublishRecord | undefined;
+}
+const by = Astro.props.record?.by;
+const repository = by?.kind === "trusted" && /^[\w.-]+\/[\w.-]+$/.test(by.repository) ? by.repository : null;
+---
+{by?.kind === "member" && <span>A member of {by.org}</span>}
+{by?.kind === "trusted" && <span>GitHub Actions in {repository ? <a href={`https://github.com/${repository}`}>{repository}</a> : by.repository}</span>}
+{by?.kind === "operator" && <span>The registry's operator</span>}
+{!by && <span class="muted">Not recorded</span>}

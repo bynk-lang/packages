@@ -1,0 +1,3 @@
+# Byte-exact registry objects: never touch their line endings or diff them.
+tests/fake-registry/fixtures/** -text
+tests/fake-registry/fixtures/_/dl/** binary

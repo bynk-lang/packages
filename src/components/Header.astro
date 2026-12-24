@@ -13,7 +13,7 @@ const { query = "" } = Astro.props;
     <span>Bynk<span class="stop">.</span></span>
     <span class="product">packages</span>
   </a>
-  <form class="header-search" role="search" action="/search" method="get">
+  <form class="header-search" role="search" action="/-/search" method="get">
     <label class="visually-hidden" for="header-q">Search packages</label>
     <input id="header-q" name="q" type="search" placeholder="Search packages" value={query} autocomplete="off" />
   </form>
@@ -49,5 +49,6 @@ const { query = "" } = Astro.props;
   @media (max-width: 640px) {
     .site-header { flex-wrap: wrap; }
     .header-search { order: 3; flex-basis: 100%; max-width: none; }
+    .header-actions { margin-left: auto; }
   }
 </style>

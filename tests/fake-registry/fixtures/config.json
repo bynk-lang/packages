@@ -1,8 +1,18 @@
 {
-  "protocol": 1,
-  "id": "fake",
-  "dl": "dl",
   "auth": "none",
-  "api": "api",
-  "keys": [{ "key": "ed25519:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=" }]
+  "delegations": [
+    {
+      "key": "ed25519:bmBkYno36M6FBzzueX0Z4iOCxwJq5C5IPfu/UaNVbr4=",
+      "sig": "89Q4Wd9OdPUEbyCINwtDIyRHggHhM5GxmmOulxOVJXbzltX3Pafs9QtxRIDkQzFu84AhhDLImGZo10nwe5krCg=="
+    }
+  ],
+  "dl": "_/dl",
+  "id": "fake",
+  "keys": [
+    {
+      "key": "ed25519:ijXbA0+GT4eNCCTIyrsg039uhKCElhvDK1gWSwhxoJk="
+    }
+  ],
+  "protocol": 2,
+  "api": "_/api"
 }

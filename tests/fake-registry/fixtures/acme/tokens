@@ -1,0 +1,1 @@
+{"checksum":"sha256-JfRZ5Kqx95lTq4GGxSKlbyPnJQMx4e+wsAI4WjkDScI=","deps":[],"name":"acme/tokens","npm":[{"package":"jose","range":"^5"}],"sig":"r5ZlyHSMg+syg7oGx4BQu327r1d0P18nFkVfgXX6EKqbBMeXrjR6Ot6HbP6sVuSAnswnptCCgq73AmdT6kEMBw==","toolchain":null,"version":"1.0.0","yanked":false}

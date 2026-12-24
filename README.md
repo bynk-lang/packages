@@ -37,7 +37,10 @@ npm run dev                    # the UI on http://localhost:4321, reading it
 
 | Path | What |
 |---|---|
-| `src/pages/` | Routes |
+| `src/pages/` | Routes: `/<org>/<package>[/<version>]`, and the site's own under `/-/`, which no organisation's name can be |
+| `src/lib/registry/` | The registry's formats (index lines, archives, publish records) and the Worker's reads of it |
+| `src/lib/readme/` | A readme as HTML, and the sanitiser it goes through |
+| `src/scripts/` | What a page adds in the browser |
 | `src/layouts/Base.astro` | The page frame: header, skip link, footer |
 | `src/components/` | Components; `BynkMark` is the design system's mark |
 | `src/styles/tokens.css` | The Bynk Playground design system's tokens (an interim copy, see below) |
@@ -45,7 +48,7 @@ npm run dev                    # the UI on http://localhost:4321, reading it
 | `public/theme.js` | Sets the theme before first paint (no inline script, for the CSP) |
 | `public/fonts/` | JetBrainsMono Nerd Font (OFL), from the design system |
 | `cloudflare.config.ts` | The Worker per mode: `staging`, `production`, or local |
-| `tests/fake-registry/` | A fake registry with the real one's CORS rules |
+| `tests/fake-registry/` | A fake registry with the real one's paths and CORS rules; `build-fixtures.sh` rebuilds its packages with the real `bynk` |
 | `tests/unit/`, `tests/e2e/` | Vitest and Playwright tests |
 
 ## Design
@@ -61,6 +64,12 @@ docs site) exposes them for a plain Astro site. Change a value in the design
 system first.
 
 ## Security
+
+Everything a package says is a stranger's text. The browser reads its archive
+only after checking it against the checksum in the registry's index, and a
+readme is rendered with raw HTML off, sanitised, and shown without images from
+other sites. This site doesn't check the index's signatures: `bynk` does, when
+it fetches a package.
 
 Every response carries a strict Content-Security-Policy (`script-src 'self'`,
 `style-src 'self'`, `connect-src` only this site and the registry), HSTS,
