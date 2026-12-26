@@ -1,18 +1,20 @@
 /**
  * What a package page adds in the browser: tabs, the copy button, and
  * everything that comes from the package's archive (description, licence,
- * repository, readme and files). The archive is a stranger's, so nothing is read
+ * repository, experimental features, readme and files). The archive is a stranger's, so nothing is read
  * from it until its checksum matches, and its text reaches the page only as text
  * or through the readme's sanitiser.
  */
 import { parse } from "smol-toml";
 import { h } from "../lib/dom";
 import { formatSize } from "../lib/format";
+import { listedGates } from "../lib/gates";
 import { BadArchive, openArchive, type Tree } from "../lib/registry/archive";
 import { repositoryFile, repositoryUrl } from "../lib/repository";
 
 const ARCHIVE_MAX = 10 * 1024 * 1024;
 const FILE_MAX = 1024 * 1024;
+const GATES_MAX = 20;
 const TIME_LIMIT_MS = 30_000;
 const VIEWABLE = /\.(bynk|toml|md)$/;
 const IMAGES: Record<string, string> = {
@@ -126,9 +128,11 @@ async function showArchive(page: HTMLElement, url: string, hex: string): Promise
     clearTimeout(slow);
   }
 
-  const about = manifest(tree);
+  const listed = manifest(tree);
+  const about = isTable(listed.package) ? listed.package : {};
   const repository = repositoryUrl(about.repository);
   showFacts(page, about, repository);
+  showGates(page, listedGates(listed));
   showFiles(page, tree);
 
   const file = [...tree.keys()].find((path) => /^readme\.md$/i.test(path));
@@ -183,11 +187,14 @@ function whyNot(error: unknown): string {
 
 function manifest(tree: Tree): Record<string, unknown> {
   try {
-    const about = parse(new TextDecoder().decode(tree.get("bynk.toml"))).package;
-    return typeof about === "object" && about !== null ? { ...about } : {};
+    return parse(new TextDecoder().decode(tree.get("bynk.toml")));
   } catch {
     return {};
   }
+}
+
+function isTable(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 function showFacts(page: HTMLElement, about: Record<string, unknown>, repository: URL | null): void {
@@ -210,6 +217,18 @@ function showFacts(page: HTMLElement, about: Record<string, unknown>, repository
     fact.querySelector("dd")!.replaceChildren(link);
     fact.hidden = false;
   }
+}
+
+/** Nothing is said when there are none: a page that can't tell looks the same. */
+function showGates(page: HTMLElement, gates: string[]): void {
+  if (gates.length === 0) return;
+  const fact = page.querySelector<HTMLElement>("[data-gates]")!;
+  const more = gates.length - GATES_MAX;
+  fact.querySelector("ul")!.replaceChildren(
+    ...gates.slice(0, GATES_MAX).map((gate) => h("li", {}, h("code", {}, gate))),
+    ...(more > 0 ? [h("li", {}, `and ${more} more`)] : []),
+  );
+  fact.hidden = false;
 }
 
 function showFiles(page: HTMLElement, tree: Tree): void {
