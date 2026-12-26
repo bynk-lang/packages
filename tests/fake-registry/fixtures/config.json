@@ -2,15 +2,15 @@
   "auth": "none",
   "delegations": [
     {
-      "key": "ed25519:bmBkYno36M6FBzzueX0Z4iOCxwJq5C5IPfu/UaNVbr4=",
-      "sig": "89Q4Wd9OdPUEbyCINwtDIyRHggHhM5GxmmOulxOVJXbzltX3Pafs9QtxRIDkQzFu84AhhDLImGZo10nwe5krCg=="
+      "key": "ed25519:Tgd7y61hWdZs7Rk2Udn3rbs/xZ2BLFyWyIJ8c5p+2XI=",
+      "sig": "08OoccxhsqQN6k5azLAaAP5HFXxtCz9DeTTZk4R5w0kHp3ODnVCx1dBYGSUkE5WxmjdojwQLzDHKJz0/HnssAQ=="
     }
   ],
   "dl": "_/dl",
   "id": "fake",
   "keys": [
     {
-      "key": "ed25519:ijXbA0+GT4eNCCTIyrsg039uhKCElhvDK1gWSwhxoJk="
+      "key": "ed25519:cM0oRXdmO8pjiPQOfaj6PokMU0ADKwHa8TpTUe33dTo="
     }
   ],
   "protocol": 2,

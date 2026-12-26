@@ -105,6 +105,18 @@ test("a package without a readme says so, and lists its npm requirement", async 
   await expect(page.getByText("jose", { exact: true })).toBeVisible();
 });
 
+test("a package that lists experimental features names them", async ({ page }) => {
+  await page.goto("/acme/tokens");
+  const gates = page.locator("[data-gates]");
+  await expect(gates.getByRole("listitem")).toHaveText(["bynk.crypto", "bynk.actor.ApiKey"]);
+  await expect(gates.getByRole("link", { name: "allow these" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+  await page.goto("/acme/money");
+  await expect(page.locator("[data-files-tab]")).toBeVisible();
+  await expect(gates).toBeHidden();
+});
+
 test("a yanked version isn't offered", async ({ page }) => {
   await page.goto("/acme/retired");
   await expect(page.getByText("Every version of this package was yanked.")).toBeVisible();
@@ -134,6 +146,7 @@ test("hostile text in a package stays text", async ({ page }) => {
   await expect(page.getByText("<b>free</b>")).toBeVisible();
   await expect(page.getByText("[Image: remote tracker]")).toBeVisible();
   await expect(page.locator("[data-repository]")).toBeHidden();
+  await expect(page.locator("[data-gates]")).toBeHidden();
   await expect(page.locator("[data-readme] :is(script, iframe, img)")).toHaveCount(0);
   await page.getByText("click me").click();
   expect(await page.evaluate(() => "pwned" in window)).toBe(false);
@@ -210,6 +223,7 @@ for (const theme of ["dark", "light"] as const) {
     test(`${path} has no accessibility violations (${theme})`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("bynk-theme", value), theme);
       await page.goto(path);
+      if (path.startsWith("/acme/tokens")) await expect(page.locator("[data-gates]")).toBeVisible();
       if (path.startsWith("/acme/money")) await expect(page.locator("[data-files-tab]")).toBeVisible();
       if (path === "/acme/money") await expect(page.getByRole("img", { name: "The logo" })).toBeVisible();
       const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();

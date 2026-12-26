@@ -63,8 +63,11 @@ PY
 done
 "$bynk" registry yank "$reg" acme/money 1.1.0 >/dev/null
 
-# acme/tokens: an npm requirement, and no README.
-package acme/tokens 1.0.0 'description = "Signed tokens"'
+# acme/tokens: an npm requirement, experimental features, and no README.
+package acme/tokens 1.0.0 'description = "Signed tokens"
+
+[unstable]
+allow = ["bynk.crypto", "bynk.actor.ApiKey"]'
 cat >"$work/pkg/src/tokens.bynk" <<'BYNK'
 adapter tokens {
 	binding "./tokens.binding.ts" requires { "jose": "^5" }
@@ -99,7 +102,10 @@ add
 # newest version is withdrawn.
 package mallory/widget 1.0.0 'description = "<img src=x onerror=alert(1)>"
 license = "<b>free</b>"
-repository = "javascript:alert(1)"'
+repository = "javascript:alert(1)"
+
+[unstable]
+allow = ["<img src=x onerror=alert(1)>", "bynk.<b>html</b>", "your bank details"]'
 cp "$here/readmes/hostile.md" "$work/pkg/README.md"
 add
 package mallory/widget 1.0.1
