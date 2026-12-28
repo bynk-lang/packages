@@ -1,6 +1,8 @@
 ---
-// Packages from the catalogue, each with its latest version and when that was
-// published.
+// Packages from the catalogue, each with its latest version, when that was
+// published, and what it says of itself. That is a stranger's text of up to 500
+// characters: shown as text, in its own direction, and cut to two lines (the
+// package's page has it all).
 import { packagePath } from "../lib/package-view";
 import type { Listing } from "../lib/registry/catalogue";
 import Published from "./package/Published.astro";
@@ -16,6 +18,7 @@ const { packages } = Astro.props;
       <a class="mono" href={packagePath(p.name)}>{p.name}</a>
       <span class="mono muted">{p.latest ?? "yanked"}</span>
       {p.published?.at != null && <span class="muted when"><Published record={p.published} /></span>}
+      {p.description !== null && <p class="description" dir="auto">{p.description}</p>}
     </li>
   ))}
 </ul>
@@ -25,4 +28,8 @@ const { packages } = Astro.props;
   li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
   a { font-weight: 700; overflow-wrap: anywhere; }
   .when { margin-left: auto; }
+  .description {
+    display: -webkit-box; flex: 0 0 100%; margin: var(--space-1) 0 0; overflow: hidden; overflow-wrap: anywhere;
+    -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+  }
 </style>

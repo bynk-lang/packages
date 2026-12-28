@@ -29,7 +29,7 @@ test("the home page offers search and carries the security headers", async ({ pa
 
 test("searching goes to the search page with the query", async ({ page }) => {
   await page.goto("/");
-  await page.getByPlaceholder("Package or organisation").fill("money");
+  await page.getByPlaceholder("Name or description").fill("money");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/-\/search\?q=money$/);
 });

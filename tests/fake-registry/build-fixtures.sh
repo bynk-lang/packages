@@ -141,19 +141,23 @@ PY
 python3 - "$reg" <<'PY'
 import json, pathlib, sys
 reg = pathlib.Path(sys.argv[1])
-def record(at, by=None, approximate=False, yanked=None, withdrawn=None):
-    return {"at": at, "approximate": approximate, "by": by, "yankedAt": yanked, "withdrawnAt": withdrawn}
+def record(at, by=None, approximate=False, yanked=None, withdrawn=None, about={}):
+    return {"at": at, "approximate": approximate, "by": by, "yankedAt": yanked, "withdrawnAt": withdrawn} | about
 day = 86_400_000
 start = 1_796_000_000_000
+# What the manifests above say, as far as the service keeps it: not a repository
+# that isn't an `https` URL, and nothing of a withdrawn version.
+money = {"description": "Money and currency commons", "license": "MIT OR Apache-2.0", "repository": "https://github.com/acme/money"}
+widget = {"description": "<img src=x onerror=alert(1)>", "license": "<b>free</b>"}
 records = {
     "acme/money": {
-        "1.0.0": record(start, approximate=True),
-        "1.1.0": record(start + 3 * day, {"kind": "member", "org": "acme"}, yanked=start + 4 * day),
-        "1.2.0": record(start + 9 * day, {"kind": "trusted", "repository": "acme/money"}),
-        "2.0.0-beta.1": record(start + 12 * day, {"kind": "operator"}),
+        "1.0.0": record(start, approximate=True, about=money),
+        "1.1.0": record(start + 3 * day, {"kind": "member", "org": "acme"}, yanked=start + 4 * day, about=money),
+        "1.2.0": record(start + 9 * day, {"kind": "trusted", "repository": "acme/money"}, about=money),
+        "2.0.0-beta.1": record(start + 12 * day, {"kind": "operator"}, about=money),
     },
     "mallory/widget": {
-        "1.0.0": record(start, {"kind": "trusted", "repository": "<i>mallory</i>/widget"}),
+        "1.0.0": record(start, {"kind": "trusted", "repository": "<i>mallory</i>/widget"}, about=widget),
         "1.0.1": record(start + day, {"kind": "member", "org": "mallory"}, yanked=start + 2 * day, withdrawn=start + 2 * day),
     },
 }

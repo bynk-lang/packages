@@ -1,21 +1,39 @@
 /** Finding packages in the catalogue: search, the newest, and near misses. */
 import type { Listing } from "./registry/catalogue";
-import { compareNames } from "./registry/names";
+import { compareNames, parseName } from "./registry/names";
 
 export const PAGE_SIZE = 50;
 
 /**
- * The packages whose name holds every word of `query`, best match first: the
- * package's own name before its organisation's, and a start before a middle. No
- * words is every package, by name.
+ * The packages that have every word of `query` in their name, or at the start of
+ * a word of their description. Best match first: the package's own name before
+ * its organisation's, a start before a middle, and any match by name alone before
+ * one that needs the description, which can say anything. No words is every
+ * package, by name.
+ *
+ * A full name is looked for in names alone, so that no description can put its
+ * package in place of the one that was meant.
  */
 export function search(packages: Listing[], query: string): Listing[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const byNameAlone = words.length === 1 && parseName(words[0]!) !== null;
+  const starts = words.map((word) => new RegExp(`(?<![\\p{L}\\p{N}])${escape(word)}`, "u"));
   return packages
-    .filter((p) => words.every((word) => p.name.includes(word)))
-    .map((p) => ({ p, rank: Math.min(...words.map((word) => rank(p, word)), 5) }))
+    .flatMap((p) => {
+      if (words.every((word) => p.name.includes(word))) {
+        return [{ p, rank: Math.min(...words.map((word) => rank(p, word)), 5) }];
+      }
+      if (byNameAlone || p.description === null) return [];
+      const description = p.description.toLowerCase();
+      return words.every((word, i) => p.name.includes(word) || starts[i]!.test(description)) ? [{ p, rank: 5 }] : [];
+    })
     .sort((a, b) => a.rank - b.rank || compareNames(a.p.name, b.p.name))
     .map(({ p }) => p);
+}
+
+/** `text` as a pattern that matches it and nothing else. */
+function escape(text: string): string {
+  return text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
 }
 
 function rank(p: Listing, word: string): number {
