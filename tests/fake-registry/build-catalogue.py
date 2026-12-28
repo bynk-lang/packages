@@ -43,6 +43,7 @@ for path in sorted(reg.glob("[a-z]*/[a-z]*")):
             entry["published"]["approximate"] = True
         if record["by"]:
             entry["published"]["by"] = record["by"]
+        entry |= {key: record[key] for key in ("description", "license", "repository") if key in record}
     packages.append(entry)
 
 packages.sort(key=lambda entry: entry["name"])

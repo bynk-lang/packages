@@ -16,6 +16,8 @@ export interface Listing {
   versions: number;
   /** The latest version's record, when the registry has one. */
   published: PublishRecord | null;
+  /** What the latest version says of itself, in its publisher's own words. */
+  description: string | null;
 }
 
 export interface Catalogue {
@@ -40,6 +42,7 @@ export function parseCatalogue(value: unknown): Catalogue {
         latest: typeof entry.latest === "string" ? entry.latest : null,
         versions: typeof entry.versions === "number" ? entry.versions : 0,
         published: parseRecord(entry.published),
+        description: typeof entry.description === "string" ? entry.description.trim() || null : null,
       },
     ];
   });

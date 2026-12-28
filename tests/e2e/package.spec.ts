@@ -187,7 +187,7 @@ test("what doesn't exist is a 404, and a registry in trouble is a 503", async ({
 
 test("searching for a full name goes to the package", async ({ page }) => {
   await page.goto("/");
-  await page.getByPlaceholder("Package or organisation").fill("acme/money");
+  await page.getByPlaceholder("Name or description").fill("acme/money");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page).toHaveURL(/\/acme\/money$/);
 });
@@ -233,8 +233,9 @@ for (const theme of ["dark", "light"] as const) {
   test(`coloured files have no accessibility violations (${theme})`, async ({ page }) => {
     await page.addInitScript((value) => localStorage.setItem("bynk-theme", value), theme);
     await page.goto("/acme/tokens#files");
-    for (const summary of await page.locator("[data-file-list] summary").all()) await summary.click();
-    await expect(page.locator("[data-file-list] pre:has(span)")).toHaveCount(await page.locator("[data-file-list] pre").count());
+    const summaries = await page.locator("[data-file-list] summary").all();
+    for (const summary of summaries) await summary.click();
+    await expect(page.locator("[data-file-list] pre:has(span)")).toHaveCount(summaries.length);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations).toEqual([]);
   });
